@@ -554,9 +554,13 @@ macro(elements_project project version)
     execute_process(COMMAND
                     ${versheader_cmd} --quiet
                     ${project} ${CMAKE_PROJECT_VERSION} ${PROJECT_VCS_VERSION} ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_VERSION.h)
-    install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_VERSION.h DESTINATION ${INCLUDE_INSTALL_SUFFIX})
-    set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
-    set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_VERSION.h)
+    install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_VERSION.h DESTINATION ${ELEMENTS_META_INCLUDE_INSTALL_SUFFIX})
+    if(SQUEEZED_INSTALL)
+      set_property(GLOBAL APPEND PROPERTY META_INCLUDE_OBJECTS ${ELEMENTS_META_INCLUDE_INSTALL_SUFFIX}/${_proj}_VERSION.h)
+    else()
+      set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
+      set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_VERSION.h)
+    endif()
   endif()
 
   if(instheader_cmd)
@@ -569,10 +573,14 @@ macro(elements_project project version)
                     ${instheader_cmd} --quiet ${so_version_option}
                     ${project} ${CMAKE_INSTALL_PREFIX} ${joined_used_projects} ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_INSTALL.h)
     # special installation because the install location can be changed on the fly
-    install(CODE "message\(STATUS \"Installing: ${_proj}_INSTALL.h in \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${INCLUDE_INSTALL_SUFFIX}\"\)
-execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${project} \${CMAKE_INSTALL_PREFIX} ${joined_used_projects} \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_INSTALL.h\)")
-    set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
-    set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_INSTALL.h)
+    install(CODE "message\(STATUS \"Installing: ${_proj}_INSTALL.h in \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${ELEMENTS_META_INCLUDE_INSTALL_SUFFIX}\"\)
+execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${project} \${CMAKE_INSTALL_PREFIX} ${joined_used_projects} \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${ELEMENTS_META_INCLUDE_INSTALL_SUFFIX}/${_proj}_INSTALL.h\)")
+    if(SQUEEZED_INSTALL)
+      set_property(GLOBAL APPEND PROPERTY META_INCLUDE_OBJECTS ${ELEMENTS_META_INCLUDE_INSTALL_SUFFIX}/${_proj}_INSTALL.h)
+    else()
+      set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
+      set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_INSTALL.h)
+    endif()
   endif()
 
 
@@ -581,7 +589,7 @@ execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${projec
       execute_process(COMMAND
                       ${expheader_cmd} --quiet
                       ${project} ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_EXPORT.h)
-      install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_EXPORT.h DESTINATION ${INCLUDE_INSTALL_SUFFIX})
+      install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_EXPORT.h DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX})
       add_definitions(-D${_proj}_HIDE_SYMBOLS)
       set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
       set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_EXPORT.h)
@@ -602,19 +610,17 @@ execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${projec
     execute_process(COMMAND
                     ${versmodule_cmd} --quiet
                     ${project} ${CMAKE_PROJECT_VERSION} ${PROJECT_VCS_VERSION} ${CMAKE_BINARY_DIR}/python/${_proj}_VERSION.py)
-    install(FILES ${CMAKE_BINARY_DIR}/python/${_proj}_VERSION.py DESTINATION ${PYTHON_INSTALL_SUFFIX})
-    set_property(GLOBAL APPEND PROPERTY PROJ_HAS_PYTHON TRUE)
-    set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.py)
-    if(NOT ("${SGS_HOST_OS}" STREQUAL "fc" AND (NOT SGS_HOST_OSVERS VERSION_LESS 30)))
-      if(Python_VERSION_MAJOR VERSION_LESS 3)
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.pyo)
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.pyc)
-      endif()
+    install(FILES ${CMAKE_BINARY_DIR}/python/${_proj}_VERSION.py DESTINATION ${ELEMENTS_META_PYTHON_INSTALL_SUFFIX})
+    if(SQUEEZED_INSTALL)
+      set_property(GLOBAL APPEND PROPERTY META_PYTHON_OBJECTS ${ELEMENTS_META_PYTHON_INSTALL_SUFFIX}/${_proj}_VERSION.py)
     else()
-      if(SQUEEZED_INSTALL AND (Python_VERSION_MAJOR VERSION_LESS 3)
-         AND "${CMAKE_INSTALL_PREFIX}" STREQUAL "/usr")
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.pyo)
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.pyc)
+      set_property(GLOBAL APPEND PROPERTY PROJ_HAS_PYTHON TRUE)
+      set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.py)
+      if(NOT ("${SGS_HOST_OS}" STREQUAL "fc" AND (NOT SGS_HOST_OSVERS VERSION_LESS 30)))
+        if(Python_VERSION_MAJOR VERSION_LESS 3)
+          set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.pyo)
+          set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_VERSION.pyc)
+        endif()
       endif()
     endif()
   endif()
@@ -630,21 +636,19 @@ execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${projec
                     ${instmodule_cmd} --quiet ${so_version_option}
                     ${project} ${CMAKE_INSTALL_PREFIX} ${joined_used_projects} ${CMAKE_BINARY_DIR}/python/${_proj}_INSTALL.py)
     # special install procedure because the install loction can be changed on the fly.
-    install(CODE "message\(STATUS \"Installing: ${_proj}_INSTALL.py in \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${PYTHON_INSTALL_SUFFIX}\"\)
-execute_process\(COMMAND ${instmodule_cmd} --quiet ${so_version_option} ${project} \${CMAKE_INSTALL_PREFIX} ${joined_used_projects} \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${PYTHON_INSTALL_SUFFIX}/${_proj}_INSTALL.py\)")
-    set_property(GLOBAL APPEND PROPERTY PROJ_HAS_PYTHON TRUE)
-    set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.py)
-
-    if(NOT ("${SGS_HOST_OS}" STREQUAL "fc" AND (NOT SGS_HOST_OSVERS VERSION_LESS 30)))
-      if(Python_VERSION_MAJOR VERSION_LESS 3)
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.pyo)
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.pyc)
-      endif()
+    install(CODE "message\(STATUS \"Installing: ${_proj}_INSTALL.py in \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${ELEMENTS_META_PYTHON_INSTALL_SUFFIX}\"\)
+execute_process\(COMMAND ${instmodule_cmd} --quiet ${so_version_option} ${project} \${CMAKE_INSTALL_PREFIX} ${joined_used_projects} \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${ELEMENTS_META_PYTHON_INSTALL_SUFFIX}/${_proj}_INSTALL.py\)")
+    if(SQUEEZED_INSTALL)
+      set_property(GLOBAL APPEND PROPERTY META_PYTHON_OBJECTS ${ELEMENTS_META_PYTHON_INSTALL_SUFFIX}/${_proj}_INSTALL.py)
     else()
-      if(SQUEEZED_INSTALL AND (Python_VERSION_MAJOR VERSION_LESS 3)
-         AND "${CMAKE_INSTALL_PREFIX}" STREQUAL "/usr")
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.pyo)
-        set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.pyc)
+      set_property(GLOBAL APPEND PROPERTY PROJ_HAS_PYTHON TRUE)
+      set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.py)
+
+      if(NOT ("${SGS_HOST_OS}" STREQUAL "fc" AND (NOT SGS_HOST_OSVERS VERSION_LESS 30)))
+        if(Python_VERSION_MAJOR VERSION_LESS 3)
+          set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.pyo)
+          set_property(GLOBAL APPEND PROPERTY REGULAR_PYTHON_OBJECTS ${_proj}_INSTALL.pyc)
+        endif()
       endif()
     endif()
   endif()
@@ -1214,6 +1218,12 @@ elements_generate_env_conf\(${installed_env_xml} ${installed_project_build_envir
     #message(STATUS "The regular objects: ${CPACK_RPM_REGULAR_FILES}")
   endif()
 
+  get_property(meta_python_objects GLOBAL PROPERTY META_PYTHON_OBJECTS)
+  foreach(_do ${meta_python_objects})
+    set(CPACK_RPM_REGULAR_FILES "${CPACK_RPM_REGULAR_FILES}
+%{_prefix}/${_do}")
+  endforeach()
+
 #===============================================================================
 
   set(CPACK_RPM_DEVEL_FILES "%defattr(-,root,root,-)")
@@ -1249,14 +1259,25 @@ elements_generate_env_conf\(${installed_env_xml} ${installed_project_build_envir
       set(CPACK_RPM_DEVEL_FILES "${CPACK_RPM_DEVEL_FILES}
 %dir %{_includedir}")
     endif()
-    foreach(_do ${regular_include_objects})
+    if(ELEMENTS_LIBRARY_PREFIX)
       set(CPACK_RPM_DEVEL_FILES "${CPACK_RPM_DEVEL_FILES}
+%{_includedir}/${ELEMENTS_LIBRARY_PREFIX}")
+    else()
+      foreach(_do ${regular_include_objects})
+        set(CPACK_RPM_DEVEL_FILES "${CPACK_RPM_DEVEL_FILES}
 %{_includedir}/${_do}")
-    endforeach()
+      endforeach()
+    endif()
     endif()
 
     #message(STATUS "The devel objects: ${CPACK_RPM_DEVEL_FILES}")
   endif()
+
+  get_property(meta_include_objects GLOBAL PROPERTY META_INCLUDE_OBJECTS)
+  foreach(_do ${meta_include_objects})
+    set(CPACK_RPM_DEVEL_FILES "${CPACK_RPM_DEVEL_FILES}
+%{_prefix}/${_do}")
+  endforeach()
 
 #------------------------------------------------------------------------------
   get_property(proj_has_cmake GLOBAL PROPERTY PROJ_HAS_CMAKE)
@@ -2676,7 +2697,7 @@ Provide source files and the NO_PUBLIC_HEADERS option for a plugin/module librar
     if(NOT ARG_NO_INSTALL)
       include(GenerateExportHeader)
       generate_export_header(${library} BASE_NAME ${library} EXPORT_FILE_NAME ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${library}_export.h)
-      install(FILES ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${library}_export.h DESTINATION ${INCLUDE_INSTALL_SUFFIX})
+      install(FILES ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${library}_export.h DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX})
       set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
       set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${library}_export.h)
     endif()
@@ -2684,7 +2705,14 @@ Provide source files and the NO_PUBLIC_HEADERS option for a plugin/module librar
     set_target_properties(${library} PROPERTIES DEFINE_SYMBOL "")
   endif()
 
-  set_target_properties(${library} PROPERTIES BASENAME "${CMAKE_SHARED_LIBRARY_PREFIX}${library}${CMAKE_SHARED_LIBRARY_SUFFIX}")
+  # the target name stays unprefixed so that dependent projects link it as before
+  set(library_output_name ${library})
+  if(ELEMENTS_LIBRARY_PREFIX AND NOT library MATCHES "^${ELEMENTS_LIBRARY_PREFIX}")
+    set(library_output_name ${ELEMENTS_LIBRARY_PREFIX}${library})
+    set_target_properties(${library} PROPERTIES OUTPUT_NAME ${library_output_name})
+  endif()
+
+  set_target_properties(${library} PROPERTIES BASENAME "${CMAKE_SHARED_LIBRARY_PREFIX}${library_output_name}${CMAKE_SHARED_LIBRARY_SUFFIX}")
   if(IWYU_FOUND)
     set_target_properties(${library} PROPERTIES CXX_INCLUDE_WHAT_YOU_USE  "${IWYU_COMMAND}")
   endif()
@@ -2730,9 +2758,9 @@ Provide source files and the NO_PUBLIC_HEADERS option for a plugin/module librar
     endif()
     install(EXPORT ${CMAKE_PROJECT_NAME}Exports DESTINATION ${CMAKE_INSTALL_SUFFIX} OPTIONAL)
     if(USE_VERSIONED_LIBRARIES)
-      set_property(GLOBAL APPEND PROPERTY REGULAR_DEV_LIB_OBJECTS ${library})
+      set_property(GLOBAL APPEND PROPERTY REGULAR_DEV_LIB_OBJECTS ${library_output_name})
     endif()
-    set_property(GLOBAL APPEND PROPERTY REGULAR_LIB_OBJECTS ${library})
+    set_property(GLOBAL APPEND PROPERTY REGULAR_LIB_OBJECTS ${library_output_name})
     set_property(GLOBAL APPEND PROPERTY PROJ_HAS_CMAKE TRUE)
     set_property(GLOBAL APPEND PROPERTY REGULAR_CMAKE_OBJECTS ${CMAKE_PROJECT_NAME}Exports.cmake)
     string(TOLOWER ${CMAKE_BUILD_TYPE} lower_cmake_build_type)
@@ -3794,7 +3822,7 @@ function(elements_install_headers)
     endif()
     if(ARG_NO_EXIST_CHECK)
       install(DIRECTORY ${hdr_dir}
-              DESTINATION ${INCLUDE_INSTALL_SUFFIX}
+              DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX}
               FILES_MATCHING
               PATTERN "*.h"
               PATTERN "*.icpp"
@@ -3812,7 +3840,7 @@ function(elements_install_headers)
     else()
       if(IS_DIRECTORY ${full_hdr_dir})
         install(DIRECTORY ${hdr_dir}
-                DESTINATION ${INCLUDE_INSTALL_SUFFIX}
+                DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX}
                 FILES_MATCHING
                 PATTERN "*.h"
                 PATTERN "*.icpp"
@@ -4339,8 +4367,13 @@ set(_pref_dir \${_p_dir})
 endif()
 
 
+set(_proj_include_dirs "\${_pref_dir}/${PROJECT_INCLUDE_INSTALL_SUFFIX}")
+if(NOT ELEMENTS_META_INCLUDE_INSTALL_SUFFIX STREQUAL PROJECT_INCLUDE_INSTALL_SUFFIX)
+  set(_proj_include_dirs "${_proj_include_dirs} \${_pref_dir}/${ELEMENTS_META_INCLUDE_INSTALL_SUFFIX}")
+endif()
+
 file(APPEND ${filename} "
-set(${CMAKE_PROJECT_NAME}_INCLUDE_DIRS \${_pref_dir}/${INCLUDE_INSTALL_SUFFIX})
+set(${CMAKE_PROJECT_NAME}_INCLUDE_DIRS ${_proj_include_dirs})
 set(${CMAKE_PROJECT_NAME}_LIBRARY_DIRS \${_pref_dir}/${CMAKE_LIB_INSTALL_SUFFIX})
 ")
 
@@ -4728,7 +4761,7 @@ macro(elements_generate_exports)
 get_filename_component(_IMPORT_PREFIX \"\${CMAKE_CURRENT_LIST_FILE}\" PATH)
 get_filename_component(_IMPORT_PREFIX \"\${_IMPORT_PREFIX}\" PATH)
 
-elements_include_directories(AFTER \${_IMPORT_PREFIX}/include)
+elements_include_directories(AFTER \${_IMPORT_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUFFIX})
 link_directories(AFTER \${_IMPORT_PREFIX}/${lib_install_suff})
 
 ")
@@ -4738,7 +4771,7 @@ link_directories(AFTER \${_IMPORT_PREFIX}/${lib_install_suff})
 
 set(_IMPORT_PREFIX \"${CMAKE_INSTALL_PREFIX}\")
 
-elements_include_directories(AFTER \${_IMPORT_PREFIX}/include)
+elements_include_directories(AFTER \${_IMPORT_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUFFIX})
 link_directories(AFTER \${_IMPORT_PREFIX}/${lib_install_suff})
 
 ")
@@ -4946,6 +4979,7 @@ function(elements_add_python_program executable module)
                              --module ${module} --outdir ${CMAKE_BINARY_DIR}/scripts --execname ${executable}
                              --project-name ${CMAKE_PROJECT_NAME} --elements-module-name ${elements_module_name}
                              --elements-module-version ${elements_module_version}
+                             --meta-python-dir ${CMAKE_INSTALL_PREFIX}/${ELEMENTS_META_PYTHON_INSTALL_SUFFIX}
                              --elements-default-loglevel=${ELEMENTS_DEFAULT_LOGLEVEL} ${PY_PROG_SCRIPT_EXTRA}
                      DEPENDS ${program_file})
 

@@ -321,6 +321,9 @@ option(SQUEEZED_INSTALL
        "Enable the squeezing of the installation into a prefix directory"
        ON)
 
+set(ELEMENTS_LIBRARY_PREFIX "" CACHE STRING
+    "Prefix prepended to the file names of the project's shared libraries (e.g. libTable -> libAlexandriaTable)")
+
 option(SANITIZE_OPTIONS
        "Activate the Sanitizing options"
        OFF)

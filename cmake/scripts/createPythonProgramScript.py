@@ -27,6 +27,9 @@ parser.add_argument('--elements-module-version',
 parser.add_argument('--python-explicit-version', default="",
                     help='the version of python used in the shebang line')
 
+parser.add_argument('--meta-python-dir',
+                    help='The directory of the installed project metadata python modules')
+
 parser.add_argument('--elements-default-loglevel', default="DEBUG",
                     help='default log level for the Elements framework')
 
@@ -53,6 +56,10 @@ if args.no_default_conf:
     use_default_conf_string = "False"
 else:
     use_default_conf_string = "True"
+
+meta_python_dir_string = ""
+if args.meta_python_dir:
+    meta_python_dir_string = "update_list.append(%r)\n" % args.meta_python_dir
 
 template = """\
 #!/usr/bin/env python%(Python_version)s
@@ -88,7 +95,7 @@ old_path = sys.path[:]
 update_list = []
 close_python_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "python")
 update_list.append(close_python_dir)
-_updateSysPath(update_list)
+%(MetaPythonDir)s_updateSysPath(update_list)
 
 from %(proj)s_VERSION import %(proj)s_VERSION_STRING, %(proj)s_VCS_VERSION
 from %(proj)s_INSTALL import %(proj)s_SEARCH_DIRS
@@ -124,7 +131,8 @@ if __name__ == '__main__':
        'Python_version': args.python_explicit_version,
        'LogLevel': args.elements_default_loglevel,
        'UseConfigFile': use_config_file_string,
-       'UseDefaultConf': use_default_conf_string
+       'UseDefaultConf': use_default_conf_string,
+       'MetaPythonDir': meta_python_dir_string
       }
 
 filename = os.path.join(args.outdir, args.execname)
