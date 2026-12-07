@@ -10,7 +10,7 @@ if(POLICY CMP0167)
   endif()
 endif()
 
-find_package(Boost REQUIRED COMPONENTS filesystem thread program_options system regex unit_test_framework)
+find_package(Boost REQUIRED COMPONENTS filesystem thread program_options regex unit_test_framework)
 find_package(Log4CPP REQUIRED)
 
 
