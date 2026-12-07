@@ -198,6 +198,16 @@ if(SQUEEZED_INSTALL)
 
 endif()
 
+# The generated <PROJECT>_{INSTALL,VERSION} headers and python modules are
+# metadata for Elements projects only, so on a squeezed install those of all
+# projects go in shared directories outside the global include and python paths
+if(SQUEEZED_INSTALL)
+  set(ELEMENTS_META_INCLUDE_INSTALL_SUFFIX ${INCLUDE_INSTALL_SUFFIX}/Elements)
+  set(ELEMENTS_META_PYTHON_INSTALL_SUFFIX ${CMAKE_INSTALL_DATAROOTDIR}/Elements/python)
+else()
+  set(ELEMENTS_META_INCLUDE_INSTALL_SUFFIX ${PROJECT_INCLUDE_INSTALL_SUFFIX})
+  set(ELEMENTS_META_PYTHON_INSTALL_SUFFIX ${PYTHON_INSTALL_SUFFIX})
+endif()
 
 IF(DEFINED ENV{CMAKE_PREFIX_PATH})
   file(TO_CMAKE_PATH "$ENV{CMAKE_PREFIX_PATH}" current_env_cmake_prefix_path)
