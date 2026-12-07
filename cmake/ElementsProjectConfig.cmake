@@ -554,7 +554,7 @@ macro(elements_project project version)
     execute_process(COMMAND
                     ${versheader_cmd} --quiet
                     ${project} ${CMAKE_PROJECT_VERSION} ${PROJECT_VCS_VERSION} ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_VERSION.h)
-    install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_VERSION.h DESTINATION ${INCLUDE_INSTALL_SUFFIX})
+    install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_VERSION.h DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX})
     set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
     set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_VERSION.h)
   endif()
@@ -569,8 +569,8 @@ macro(elements_project project version)
                     ${instheader_cmd} --quiet ${so_version_option}
                     ${project} ${CMAKE_INSTALL_PREFIX} ${joined_used_projects} ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_INSTALL.h)
     # special installation because the install location can be changed on the fly
-    install(CODE "message\(STATUS \"Installing: ${_proj}_INSTALL.h in \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${INCLUDE_INSTALL_SUFFIX}\"\)
-execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${project} \${CMAKE_INSTALL_PREFIX} ${joined_used_projects} \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_INSTALL.h\)")
+    install(CODE "message\(STATUS \"Installing: ${_proj}_INSTALL.h in \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUFFIX}\"\)
+execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${project} \${CMAKE_INSTALL_PREFIX} ${joined_used_projects} \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUFFIX}/${_proj}_INSTALL.h\)")
     set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
     set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_INSTALL.h)
   endif()
@@ -581,7 +581,7 @@ execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${projec
       execute_process(COMMAND
                       ${expheader_cmd} --quiet
                       ${project} ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${_proj}_EXPORT.h)
-      install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_EXPORT.h DESTINATION ${INCLUDE_INSTALL_SUFFIX})
+      install(FILES ${CMAKE_BINARY_DIR}/include/${_proj}_EXPORT.h DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX})
       add_definitions(-D${_proj}_HIDE_SYMBOLS)
       set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
       set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${_proj}_EXPORT.h)
@@ -1249,10 +1249,15 @@ elements_generate_env_conf\(${installed_env_xml} ${installed_project_build_envir
       set(CPACK_RPM_DEVEL_FILES "${CPACK_RPM_DEVEL_FILES}
 %dir %{_includedir}")
     endif()
-    foreach(_do ${regular_include_objects})
+    if(ELEMENTS_LIBRARY_PREFIX)
       set(CPACK_RPM_DEVEL_FILES "${CPACK_RPM_DEVEL_FILES}
+%{_includedir}/${ELEMENTS_LIBRARY_PREFIX}")
+    else()
+      foreach(_do ${regular_include_objects})
+        set(CPACK_RPM_DEVEL_FILES "${CPACK_RPM_DEVEL_FILES}
 %{_includedir}/${_do}")
-    endforeach()
+      endforeach()
+    endif()
     endif()
 
     #message(STATUS "The devel objects: ${CPACK_RPM_DEVEL_FILES}")
@@ -2676,7 +2681,7 @@ Provide source files and the NO_PUBLIC_HEADERS option for a plugin/module librar
     if(NOT ARG_NO_INSTALL)
       include(GenerateExportHeader)
       generate_export_header(${library} BASE_NAME ${library} EXPORT_FILE_NAME ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${library}_export.h)
-      install(FILES ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${library}_export.h DESTINATION ${INCLUDE_INSTALL_SUFFIX})
+      install(FILES ${CMAKE_BINARY_DIR}/${INCLUDE_INSTALL_SUFFIX}/${library}_export.h DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX})
       set_property(GLOBAL APPEND PROPERTY PROJ_HAS_INCLUDE TRUE)
       set_property(GLOBAL APPEND PROPERTY REGULAR_INCLUDE_OBJECTS ${library}_export.h)
     endif()
@@ -2684,7 +2689,14 @@ Provide source files and the NO_PUBLIC_HEADERS option for a plugin/module librar
     set_target_properties(${library} PROPERTIES DEFINE_SYMBOL "")
   endif()
 
-  set_target_properties(${library} PROPERTIES BASENAME "${CMAKE_SHARED_LIBRARY_PREFIX}${library}${CMAKE_SHARED_LIBRARY_SUFFIX}")
+  # the target name stays unprefixed so that dependent projects link it as before
+  set(library_output_name ${library})
+  if(ELEMENTS_LIBRARY_PREFIX AND NOT library MATCHES "^${ELEMENTS_LIBRARY_PREFIX}")
+    set(library_output_name ${ELEMENTS_LIBRARY_PREFIX}${library})
+    set_target_properties(${library} PROPERTIES OUTPUT_NAME ${library_output_name})
+  endif()
+
+  set_target_properties(${library} PROPERTIES BASENAME "${CMAKE_SHARED_LIBRARY_PREFIX}${library_output_name}${CMAKE_SHARED_LIBRARY_SUFFIX}")
   if(IWYU_FOUND)
     set_target_properties(${library} PROPERTIES CXX_INCLUDE_WHAT_YOU_USE  "${IWYU_COMMAND}")
   endif()
@@ -2730,9 +2742,9 @@ Provide source files and the NO_PUBLIC_HEADERS option for a plugin/module librar
     endif()
     install(EXPORT ${CMAKE_PROJECT_NAME}Exports DESTINATION ${CMAKE_INSTALL_SUFFIX} OPTIONAL)
     if(USE_VERSIONED_LIBRARIES)
-      set_property(GLOBAL APPEND PROPERTY REGULAR_DEV_LIB_OBJECTS ${library})
+      set_property(GLOBAL APPEND PROPERTY REGULAR_DEV_LIB_OBJECTS ${library_output_name})
     endif()
-    set_property(GLOBAL APPEND PROPERTY REGULAR_LIB_OBJECTS ${library})
+    set_property(GLOBAL APPEND PROPERTY REGULAR_LIB_OBJECTS ${library_output_name})
     set_property(GLOBAL APPEND PROPERTY PROJ_HAS_CMAKE TRUE)
     set_property(GLOBAL APPEND PROPERTY REGULAR_CMAKE_OBJECTS ${CMAKE_PROJECT_NAME}Exports.cmake)
     string(TOLOWER ${CMAKE_BUILD_TYPE} lower_cmake_build_type)
@@ -3794,7 +3806,7 @@ function(elements_install_headers)
     endif()
     if(ARG_NO_EXIST_CHECK)
       install(DIRECTORY ${hdr_dir}
-              DESTINATION ${INCLUDE_INSTALL_SUFFIX}
+              DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX}
               FILES_MATCHING
               PATTERN "*.h"
               PATTERN "*.icpp"
@@ -3812,7 +3824,7 @@ function(elements_install_headers)
     else()
       if(IS_DIRECTORY ${full_hdr_dir})
         install(DIRECTORY ${hdr_dir}
-                DESTINATION ${INCLUDE_INSTALL_SUFFIX}
+                DESTINATION ${PROJECT_INCLUDE_INSTALL_SUFFIX}
                 FILES_MATCHING
                 PATTERN "*.h"
                 PATTERN "*.icpp"
@@ -4340,7 +4352,7 @@ endif()
 
 
 file(APPEND ${filename} "
-set(${CMAKE_PROJECT_NAME}_INCLUDE_DIRS \${_pref_dir}/${INCLUDE_INSTALL_SUFFIX})
+set(${CMAKE_PROJECT_NAME}_INCLUDE_DIRS \${_pref_dir}/${PROJECT_INCLUDE_INSTALL_SUFFIX})
 set(${CMAKE_PROJECT_NAME}_LIBRARY_DIRS \${_pref_dir}/${CMAKE_LIB_INSTALL_SUFFIX})
 ")
 
@@ -4728,7 +4740,7 @@ macro(elements_generate_exports)
 get_filename_component(_IMPORT_PREFIX \"\${CMAKE_CURRENT_LIST_FILE}\" PATH)
 get_filename_component(_IMPORT_PREFIX \"\${_IMPORT_PREFIX}\" PATH)
 
-elements_include_directories(AFTER \${_IMPORT_PREFIX}/include)
+elements_include_directories(AFTER \${_IMPORT_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUFFIX})
 link_directories(AFTER \${_IMPORT_PREFIX}/${lib_install_suff})
 
 ")
@@ -4738,7 +4750,7 @@ link_directories(AFTER \${_IMPORT_PREFIX}/${lib_install_suff})
 
 set(_IMPORT_PREFIX \"${CMAKE_INSTALL_PREFIX}\")
 
-elements_include_directories(AFTER \${_IMPORT_PREFIX}/include)
+elements_include_directories(AFTER \${_IMPORT_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUFFIX})
 link_directories(AFTER \${_IMPORT_PREFIX}/${lib_install_suff})
 
 ")

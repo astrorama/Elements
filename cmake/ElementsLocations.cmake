@@ -115,6 +115,12 @@ set(MAKE_DIR_NAME "make" CACHE STRING "Name of the make files directory" FORCE)
 set(DOC_DIR_NAME "doc" CACHE STRING "Name of the documentation directory" FORCE)
 
 set(INCLUDE_INSTALL_SUFFIX include CACHE STRING "Final suffix for the install directory of the header files" FORCE)
+# the project's own headers are grouped under the library prefix, if any
+if(ELEMENTS_LIBRARY_PREFIX)
+  set(PROJECT_INCLUDE_INSTALL_SUFFIX ${INCLUDE_INSTALL_SUFFIX}/${ELEMENTS_LIBRARY_PREFIX})
+else()
+  set(PROJECT_INCLUDE_INSTALL_SUFFIX ${INCLUDE_INSTALL_SUFFIX})
+endif()
 set(BIN_INSTALL_SUFFIX ${CMAKE_BIN_INSTALL_SUFFIX} CACHE STRING "Final suffix for the install directory of the binaries" FORCE)
 set(LIB_INSTALL_SUFFIX ${CMAKE_LIB_INSTALL_SUFFIX} CACHE STRING "Final suffix for the install directory of the libraries" FORCE)
 
