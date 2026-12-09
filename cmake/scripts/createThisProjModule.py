@@ -27,7 +27,9 @@ def main():
 
 from %(proj)s_VERSION import %(proj)s_MAJOR_VERSION, %(proj)s_MINOR_VERSION, %(proj)s_PATCH_VERSION
 from %(proj)s_VERSION import %(proj)s_VERSION, %(proj)s_VERSION_STRING, %(proj)s_ORIGINAL_VERSION
+from %(proj)s_VERSION import %(proj)s_VCS_VERSION
 from %(proj)s_INSTALL import %(proj)s_INSTALL_LOCATION, %(proj)s_SEARCH_DIRS
+from %(proj)s_INSTALL import %(proj)s_USE_SOVERSION, %(proj)s_SOVERSION
 
 THIS_PROJECT_ORIGINAL_VERSION = %(proj)s_ORIGINAL_VERSION
 THIS_PROJECT_VCS_VERSION = %(proj)s_VCS_VERSION
@@ -39,6 +41,7 @@ THIS_PROJECT_VERSION_STRING = %(proj)s_VERSION_STRING
 THIS_PROJECT_NAME = "%(Proj)s"
 THIS_PROJECT_INSTALL_LOCATION = %(proj)s_INSTALL_LOCATION
 THIS_PROJECT_USE_SOVERSION = %(proj)s_USE_SOVERSION
+THIS_PROJECT_SOVERSION = %(proj)s_SOVERSION
 THIS_PROJECT_SEARCH_DIRS = %(proj)s_SEARCH_DIRS
 """ % {'proj': project.upper(), 'Proj': project}
 

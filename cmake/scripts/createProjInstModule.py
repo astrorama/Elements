@@ -16,9 +16,9 @@ def main():
     parser.add_option("-i", "--install-prefix", action="store",
                      help="set the CMAKE_INSTALL_PREFIX")
 
-    parser.set_defaults(so_version=False)
-    parser.add_option("-V", "--so-version", action="store_true",
-                      help="Use So Version")
+    parser.set_defaults(so_version="")
+    parser.add_option("-V", "--so-version", action="store", metavar="SOVERSION",
+                      help="Version used for the SONAME of the libraries, if they are versioned")
 
 
     opts, args = parser.parse_args()
@@ -60,7 +60,8 @@ def main():
 
     outputdata += """
 %(proj)s_USE_SOVERSION = %(so_value)s
-""" % { 'proj': project.upper(), 'so_value': so_value }
+%(proj)s_SOVERSION = "%(so_version)s"
+""" % { 'proj': project.upper(), 'so_value': so_value, 'so_version': opts.so_version }
 
 
     used_locations = []

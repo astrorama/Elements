@@ -28,7 +28,7 @@
 #include "ElementsKernel/ModuleInfo.h"  // for ModuleInfo
 #include "ElementsKernel/System.h"      // for LIB_PREFIX, LIB_SUFFIX
 
-#include "ThisProject.h"  // for THIS_PROJECT_ORIGINAL_VERSION, THIS_PROJECT_USE_SOVERSION
+#include "ThisProject.h"  // for THIS_PROJECT_SOVERSION, THIS_PROJECT_USE_SOVERSION
 
 //-----------------------------------------------------------------------------
 
@@ -52,7 +52,7 @@ BOOST_FIXTURE_TEST_CASE(ModuleName_test, ModuleInfoFixture) {
   if (THIS_PROJECT_USE_SOVERSION) {
     BOOST_CHECK_EQUAL(Elements::Examples::getModuleInfo().name(),
                       std::string(Elements::System::LIB_PREFIX + "ElementsExamples" + Elements::System::LIB_SUFFIX +
-                                  "." + THIS_PROJECT_ORIGINAL_VERSION));
+                                  "." + THIS_PROJECT_SOVERSION));
   } else {
     BOOST_CHECK_EQUAL(Elements::Examples::getModuleInfo().name(),
                       std::string(Elements::System::LIB_PREFIX + "ElementsExamples" + Elements::System::LIB_SUFFIX));

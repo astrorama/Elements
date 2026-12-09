@@ -691,7 +691,7 @@ function(get_project_from_file config_file project version dep_list)
     # (replace space-type chars with spaces)
     string(REGEX REPLACE "[ \t\r\n]+" " " args "${match_use}")
     separate_arguments(args)
-    CMAKE_PARSE_ARGUMENTS(PROJECT "" "" "USE;DATA;DESCRIPTION" ${args})
+    CMAKE_PARSE_ARGUMENTS(PROJECT "" "SOVERSION" "USE;DATA;DESCRIPTION" ${args})
 
     # get the project name and add it to the list of used projects
     list(GET PROJECT_UNPARSED_ARGUMENTS 0 proj_name)

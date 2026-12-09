@@ -9,9 +9,9 @@ def main():
     parser.add_option("-q", "--quiet", action="store_true",
                       help="Do not print messages.")
 
-    parser.set_defaults(so_version=False)
-    parser.add_option("-V", "--so-version", action="store_true",
-                      help="Use So Version")
+    parser.set_defaults(so_version="")
+    parser.add_option("-V", "--so-version", action="store", metavar="SOVERSION",
+                      help="Version used for the SONAME of the libraries, if they are versioned")
 
     opts, args = parser.parse_args()
 
@@ -58,7 +58,8 @@ const std::string %(proj)s_INSTALL_LOCATION_STRING {"%(location)s"};
 
     outputdata += """
 const bool %(proj)s_USE_SOVERSION {%(so_value)s};
-""" % { 'proj': project.upper(), 'so_value': so_value }
+const std::string %(proj)s_SOVERSION {"%(so_version)s"};
+""" % { 'proj': project.upper(), 'so_value': so_value, 'so_version': opts.so_version }
 
 
     used_locations = []
