@@ -81,7 +81,7 @@ function(_internal_find_local_project projects_var project_uses_var config_file)
 
   string(REGEX REPLACE "[ \t\r\n]+" " " args "${match_use}")
   separate_arguments(args)
-  CMAKE_PARSE_ARGUMENTS(PROJECT "" "" "USE;DATA;DESCRIPTION" ${args})
+  CMAKE_PARSE_ARGUMENTS(PROJECT "" "SOVERSION" "USE;DATA;DESCRIPTION" ${args})
 
   list(GET PROJECT_UNPARSED_ARGUMENTS 0 proj_name)
 

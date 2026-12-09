@@ -75,6 +75,8 @@ struct Project {
 
   static bool useSoVersion();
 
+  static std::string soVersion();
+
   static std::string installPrefix();
 
   static std::vector<std::string> searchDirectories();

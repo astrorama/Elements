@@ -137,12 +137,18 @@ endif()
 
 #-------------------------------------------------------------------------------
 # elements_project(project version
+#                  [SOVERSION soversion]
 #                  [USE proj1 vers1 [proj2 vers2 ...]]
 #                  [DATA package [VERSION vers] [package [VERSION vers] ...]])
 #
 # Main macro for a Elements-based project.
 # Each project must call this macro once in the top-level CMakeLists.txt,
 # stating the project name and the version in the regular format (X.Y[.Z]).
+#
+# The SOVERSION can be used to declare the version used for the SONAME of the
+# shared libraries of the project when USE_VERSIONED_LIBRARIES is ON (e.g. X.Y
+# if the ABI is kept stable within a minor version series). It defaults to the
+# full project version.
 #
 # The USE list can be used to declare which Elements-based projects are required by
 # the broject being compiled.
@@ -184,9 +190,15 @@ macro(elements_project project version)
 
 
   #--- Parse the other arguments on the
-  CMAKE_PARSE_ARGUMENTS(PROJECT "" "DESCRIPTION" "USE;DATA" ${ARGN})
+  CMAKE_PARSE_ARGUMENTS(PROJECT "" "DESCRIPTION;SOVERSION" "USE;DATA" ${ARGN})
   if (PROJECT_UNPARSED_ARGUMENTS)
     message(FATAL_ERROR "Wrong arguments.")
+  endif()
+
+  if(NOT PROJECT_SOVERSION)
+    set(PROJECT_SOVERSION ${CMAKE_PROJECT_VERSION})
+  elseif(NOT PROJECT_SOVERSION MATCHES "^[0-9]+(\\.[0-9]+)*$")
+    message(FATAL_ERROR "Invalid SOVERSION '${PROJECT_SOVERSION}': it should consist of dot-separated digits only")
   endif()
 
   message(STATUS "=======================================================================")
@@ -562,7 +574,7 @@ macro(elements_project project version)
   if(instheader_cmd)
     set(so_version_option)
     if(USE_VERSIONED_LIBRARIES)
-      set(so_version_option "-V")
+      set(so_version_option "--so-version=${PROJECT_SOVERSION}")
     endif()
     JOIN("${used_elements_projects}" ":" joined_used_projects)
     execute_process(COMMAND
@@ -622,7 +634,7 @@ execute_process\(COMMAND ${instheader_cmd} --quiet ${so_version_option} ${projec
   if(instmodule_cmd)
     set(so_version_option)
     if(USE_VERSIONED_LIBRARIES)
-      set(so_version_option "-V")
+      set(so_version_option "--so-version=${PROJECT_SOVERSION}")
     endif()
 
     JOIN("${used_elements_projects}" ":" joined_used_projects)
@@ -1123,7 +1135,7 @@ elements_generate_env_conf\(${installed_env_xml} ${installed_project_build_envir
 
   set(VERSION_SUFFIX "")
   if(USE_VERSIONED_LIBRARIES)
-    set(VERSION_SUFFIX ".${CMAKE_PROJECT_VERSION}")
+    set(VERSION_SUFFIX ".${PROJECT_SOVERSION}")
   endif()
 
 
@@ -2716,7 +2728,7 @@ Provide source files and the NO_PUBLIC_HEADERS option for a plugin/module librar
   set_property(GLOBAL APPEND PROPERTY LINKER_LIBRARIES ${library})
 
   if(USE_VERSIONED_LIBRARIES)
-    set_target_properties(${library} PROPERTIES SOVERSION ${CMAKE_PROJECT_VERSION})
+    set_target_properties(${library} PROPERTIES SOVERSION ${PROJECT_SOVERSION})
   endif()
 
   #----Installation details-------------------------------------------------------
@@ -4821,7 +4833,7 @@ endmacro()
 #-------------------------------------------------------------------------------
 function(elements_generate_project_manifest filename project version)
   # FIXME: partial replication of function argument parsing done in elements_project()
-  CMAKE_PARSE_ARGUMENTS(PROJECT "" "DESCRIPTION" "USE;DATA" ${ARGN})
+  CMAKE_PARSE_ARGUMENTS(PROJECT "" "DESCRIPTION;SOVERSION" "USE;DATA" ${ARGN})
   # Non need to check consistency because it's already done in elements_project().
 
   #header

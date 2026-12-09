@@ -78,6 +78,10 @@ inline bool Project::useSoVersion() {
   return THIS_PROJECT_USE_SOVERSION;
 }
 
+inline std::string Project::soVersion() {
+  return THIS_PROJECT_SOVERSION;
+}
+
 inline std::string Project::installPrefix() {
   return CMAKE_INSTALL_PREFIX_STRING;
 }
@@ -96,7 +100,7 @@ inline std::ostream& operator<<(std::ostream& stream, const Project& /* p */) {
   stream << "Original Version: " << Elements::Project::originalVersion() << std::endl;
   stream << "VCS Version: " << Elements::Project::vcsVersion() << std::endl;
   stream << "Install Location: " << Elements::Project::installLocation() << std::endl;
-  stream << "Use So Version: " << Elements::Project::useSoVersion() << std::endl;
+  stream << "SO Version: " << (Elements::Project::useSoVersion() ? Elements::Project::soVersion() : "none") << std::endl;
   stream << "Install Prefix: " << Elements::Project::installPrefix() << std::endl;
   stream << "Search Directories: ";
 
