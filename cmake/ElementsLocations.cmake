@@ -214,7 +214,17 @@ set(ELEMENTS_DEFAULT_SEARCH_PATH)
 foreach(_ds ${current_cmake_prefix_path})
   list(APPEND ELEMENTS_DEFAULT_SEARCH_PATH ${_ds}/${CMAKE_LIB_INSTALL_SUFFIX}/cmake/ElementsProject)
   message(STATUS "Adding ${_ds}/${CMAKE_LIB_INSTALL_SUFFIX}/cmake/ElementsProject to the default search path")
+  if(CMAKE_LIBRARY_ARCHITECTURE)
+    message(STATUS "Adding ${_ds}/lib/${CMAKE_LIBRARY_ARCHITECTURE}/cmake/ElementsProject to the default search path")
+    list(APPEND ELEMENTS_DEFAULT_SEARCH_PATH ${_ds}/lib/${CMAKE_LIBRARY_ARCHITECTURE}/cmake/ElementsProject)
+  endif()
 endforeach()
+
+# Projects installed on a multiarch system live in the architecture-specific
+# library directory, whatever this project's own library directory is
+if(CMAKE_LIBRARY_ARCHITECTURE)
+  list(APPEND ELEMENTS_DEFAULT_SEARCH_PATH /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/cmake/ElementsProject)
+endif()
 
 set(ELEMENTS_USR_SEARCH_PATH /usr/${CMAKE_LIB_INSTALL_SUFFIX}/cmake/ElementsProject)
 message(STATUS "Adding /usr/${CMAKE_LIB_INSTALL_SUFFIX}/cmake/ElementsProject to the default search path")
