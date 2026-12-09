@@ -2885,7 +2885,8 @@ function(elements_add_python_module module)
   #----Installation details-------------------------------------------------------
 
   install(TARGETS ${module} LIBRARY DESTINATION ${PYTHON_DYNLIB_INSTALL_SUFFIX} OPTIONAL)
-  set_target_properties(${module} PROPERTIES INSTALL_RPATH "$ORIGIN/../../${CMAKE_LIB_INSTALL_SUFFIX}")
+  file(RELATIVE_PATH _lib_rel_dir /${PYTHON_DYNLIB_INSTALL_SUFFIX} /${CMAKE_LIB_INSTALL_SUFFIX})
+  set_target_properties(${module} PROPERTIES INSTALL_RPATH "$ORIGIN/${_lib_rel_dir}")
 
   set_property(GLOBAL APPEND PROPERTY PROJ_HAS_PYTHON TRUE)
   if(NOT ${ARG_PLAIN_MODULE})
@@ -3382,7 +3383,8 @@ function(elements_add_pybind11_module module)
 
   #----Installation details-------------------------------------------------------
   install(TARGETS ${module} LIBRARY DESTINATION ${PYTHON_DYNLIB_INSTALL_SUFFIX} OPTIONAL)
-  set_target_properties(${module} PROPERTIES INSTALL_RPATH "$ORIGIN/../../${CMAKE_LIB_INSTALL_SUFFIX}")
+  file(RELATIVE_PATH _lib_rel_dir /${PYTHON_DYNLIB_INSTALL_SUFFIX} /${CMAKE_LIB_INSTALL_SUFFIX})
+  set_target_properties(${module} PROPERTIES INSTALL_RPATH "$ORIGIN/${_lib_rel_dir}")
 
   get_property(_prefix TARGET ${module} PROPERTY PREFIX)
   get_property(_suffix TARGET ${module} PROPERTY SUFFIX)
