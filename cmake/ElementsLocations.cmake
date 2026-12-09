@@ -174,23 +174,26 @@ endif()
 
 #python business
 
-set(PYTHON_INSTALL_SUFFIX python CACHE STRING "Final suffix for the install directory of the python files" FORCE)
-set(PYTHON_DYNLIB_INSTALL_SUFFIX ${PYTHON_INSTALL_SUFFIX} CACHE STRING "Final suffix for the install directory of the python binary files" FORCE)
-
 if(SQUEEZED_INSTALL)
 
   find_package(Python ${PYTHON_EXPLICIT_VERSION} COMPONENTS Interpreter)
 
   execute_process(COMMAND "${Python_EXECUTABLE}" "-c"
                   "from distutils.sysconfig import get_python_lib; print(get_python_lib(plat_specific=True, prefix='${CMAKE_INSTALL_PREFIX}').replace('${CMAKE_INSTALL_PREFIX}/',''))"
-                  OUTPUT_VARIABLE custom_python_install_suffix
+                  OUTPUT_VARIABLE _python_install_suffix
                   ERROR_QUIET
                   OUTPUT_STRIP_TRAILING_WHITESPACE)
 
-  set(PYTHON_INSTALL_SUFFIX ${custom_python_install_suffix} CACHE STRING "Final suffix for the install directory of the python files" FORCE)
-  set(PYTHON_DYNLIB_INSTALL_SUFFIX ${PYTHON_INSTALL_SUFFIX} CACHE STRING "Final suffix for the install directory of the python binary files" FORCE)
+else()
+
+  set(_python_install_suffix python)
 
 endif()
+
+# The computed suffix is only the default, so that a project can still choose
+# its own python install directory
+set(PYTHON_INSTALL_SUFFIX ${_python_install_suffix} CACHE STRING "Final suffix for the install directory of the python files")
+set(PYTHON_DYNLIB_INSTALL_SUFFIX ${PYTHON_INSTALL_SUFFIX} CACHE STRING "Final suffix for the install directory of the python binary files")
 
 
 IF(DEFINED ENV{CMAKE_PREFIX_PATH})
