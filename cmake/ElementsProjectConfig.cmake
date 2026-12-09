@@ -2144,8 +2144,9 @@ function(elements_get_packages var)
   set(packages)
   file(GLOB_RECURSE cmakelist_files RELATIVE ${CMAKE_SOURCE_DIR} CMakeLists.txt)
   foreach(file ${cmakelist_files})
-    # ignore the source directory itself and files in the build directory
-    if(NOT "${file}" STREQUAL "CMakeLists.txt" AND NOT (file MATCHES "^${rel_build_dir}" OR file MATCHES "^${BUILD_PREFIX_NAME}\\.|^build|/RPM/BUILD/"))
+    # ignore the source directory itself, hidden directories (e.g. .git, .pc)
+    # and files in the build directory
+    if(NOT "${file}" STREQUAL "CMakeLists.txt" AND NOT (file MATCHES "^${rel_build_dir}" OR file MATCHES "^${BUILD_PREFIX_NAME}\\.|^build|/RPM/BUILD/|^\\.[^/]*/"))
       get_filename_component(package ${file} PATH)
       list(APPEND packages ${package})
     endif()
