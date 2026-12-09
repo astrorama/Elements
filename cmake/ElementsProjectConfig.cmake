@@ -742,7 +742,9 @@ execute_process\(COMMAND ${instmodule_cmd} --quiet ${so_version_option} ${projec
   #   - installation dirs
 
   if(SQUEEZED_INSTALL)
-    set(_inst_offset ../../../)
+    # the environment files are installed in XML_INSTALL_SUFFIX, which can be
+    # more than lib/cmake/ElementsProject deep (e.g. lib/<multiarch>/cmake/...)
+    file(RELATIVE_PATH _inst_offset /${XML_INSTALL_SUFFIX} /)
   else()
     set(_inst_offset)
   endif()
@@ -4325,11 +4327,12 @@ get_filename_component(_p_dir " \${_dir} " PATH)
 ")
 
 if(SQUEEZED_INSTALL)
+  # the config files are installed in CMAKE_INSTALL_SUFFIX, which can be more
+  # than lib/cmake/ElementsProject deep (e.g. lib/<multiarch>/cmake/...)
+  file(RELATIVE_PATH _rel_pref_dir /${CMAKE_INSTALL_SUFFIX} /)
   file(APPEND ${filename} "
-get_filename_component(_pp_dir " \${_p_dir} " PATH)
-get_filename_component(_ppp_dir " \${_pp_dir} " PATH)
 # Set useful properties
-set(_pref_dir \${_ppp_dir})
+get_filename_component(_pref_dir \${_dir}/${_rel_pref_dir} ABSOLUTE)
 ")
 else()
   file(APPEND ${filename} "
