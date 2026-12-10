@@ -55,11 +55,14 @@ add_library(Elements::Services ALIAS ElementsServices)
 #                       INCLUDE_DIRS ElementsExamples
 #                       LINK_LIBRARIES ElementsExamples TYPE Boost)
 #===============================================================================
-elements_add_unit_test(DataSync tests/src/DataSync_test.cpp tests/src/DataSync/fixtures/*.cpp
-                       EXECUTABLE ElementsServices_DataSync_test
-                       LINK_LIBRARIES ElementsServices
-                       ENVIRONMENT BOOST_TEST_CATCH_SYSTEM_ERRORS=no
-                       TYPE Boost)
+if(WITH_DATASYNC_TEST)
+  elements_add_unit_test(DataSync tests/src/DataSync_test.cpp tests/src/DataSync/fixtures/*.cpp
+                         EXECUTABLE ElementsServices_DataSync_test
+                         LINK_LIBRARIES ElementsServices
+                         ENVIRONMENT BOOST_TEST_CATCH_SYSTEM_ERRORS=no
+                         TYPE Boost)
+endif()
+
 elements_add_unit_test(ConnectionConfiguration tests/src/DataSync/ConnectionConfiguration_test.cpp tests/src/DataSync/fixtures/*.cpp
                        EXECUTABLE ElementsServices_ConnectionConfiguration_test
                        LINK_LIBRARIES ElementsServices
@@ -137,6 +140,13 @@ if(WGET_FOUND)
 else()
   list(APPEND EXCLUDED_PYTHON_TESTS tests/python/webdavIsInstalled_test.py)
 endif()
+
+if(NOT WITH_DATASYNC_TEST)
+  list(APPEND EXCLUDED_PYTHON_TESTS tests/python/DataSync_test.py)
+  list(APPEND EXCLUDED_PYTHON_TESTS tests/python/IrodsSynchronizer_test.py)
+  list(APPEND EXCLUDED_PYTHON_TESTS tests/python/WebdavSynchronizer_test.py)
+endif()
+
 
 elements_install_python_modules(TEST_EXCLUDE ${EXCLUDED_PYTHON_TESTS})
 
