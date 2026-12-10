@@ -120,7 +120,7 @@ class PathNormalizer(VariableProcessor):
     def process(self, variable, value):
         if isinstance(value, str):
             # this might be a URL
-            if '://' not in value:
+            if value and '://' not in value:
                 value = normpath(value)
         else:
             value = [normpath(v) for v in value if v]
